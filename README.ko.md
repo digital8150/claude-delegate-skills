@@ -4,7 +4,7 @@
 
 **설계와 리뷰는 Claude가, 코드 작성은 저렴한 모델이.**
 
-[Claude Code](https://claude.com/claude-code)용 스킬 두 개입니다. 구현 작업의 대부분을 저렴한 코딩 에이전트에게
+[Claude Code](https://claude.com/claude-code)용 스킬 세 개입니다. 구현 작업의 대부분을 저렴한 코딩 에이전트에게
 넘기고 Claude는 중요한 두 역할만 맡습니다. 작업 전에는 설계자, 작업 후에는 깐깐한 리뷰어입니다. 작업자는
 [opencode](https://opencode.ai)로 돌리는 아무 모델(GLM 등)이나 Antigravity CLI로 돌리는 Gemini입니다.
 
@@ -44,9 +44,10 @@ flowchart LR
 | 스킬 | 작업자 | 강점 |
 |---|---|---|
 | [`opencode-delegate`](skills/opencode-delegate) | `opencode` CLI로 돌리는 아무 모델 (GLM, Qwen, DeepSeek 등) | 백엔드, 스크립트, 리팩터링, 테스트, 포팅. 싸고 빠릅니다. |
+| [`codex-delegate`](skills/codex-delegate) | OpenAI Codex CLI (`codex exec`, 기본 `gpt-5.6-luna`, `xhigh`) | 백엔드, 스크립트, 리팩터링, 테스트. `/codex-delegate`로 명시 호출할 때만 동작하고, 검수는 Claude가 직접 합니다. 가벼운 구성이라 실시간 보기는 없습니다. |
 | [`antigravity-delegate`](skills/antigravity-delegate) | Antigravity `agy` CLI의 Gemini Flash (자동 선택, flash 우선) | 위와 같고 UI 작업도 됩니다. 작업자가 이미지를 볼 수 있고, 가짜 버튼 검사 도구가 포함돼 있습니다. |
 
-두 스킬은 작업 흐름, 플래그, 실행 폴더 형식, 실시간 보기가 모두 같습니다.
+`opencode-delegate`와 `antigravity-delegate`는 작업 흐름, 플래그, 실행 폴더 형식, 실시간 보기가 모두 같습니다. `codex-delegate`는 같은 계약 → 위임 → 검수 → 수정 흐름을 더 가벼운 스크립트(스냅샷 diff, `report.md`, `changes.patch`, 세션 재개)로 따르며 감시 창은 없습니다.
 
 ## 기능
 

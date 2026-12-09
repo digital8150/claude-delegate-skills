@@ -4,7 +4,7 @@
 
 **Claude designs and reviews. A cheaper model writes the code.**
 
-Two [Claude Code](https://claude.com/claude-code) skills that hand the bulk of implementation work to a cheaper
+Three [Claude Code](https://claude.com/claude-code) skills that hand the bulk of implementation work to a cheaper
 coding agent (any model you run through [opencode](https://opencode.ai), such as GLM, or Gemini via the Antigravity CLI) and keep Claude in the
 seat that matters: architect before the work, adversarial reviewer after it.
 
@@ -44,9 +44,10 @@ flowchart LR
 | Skill | Worker | Best at |
 |---|---|---|
 | [`opencode-delegate`](skills/opencode-delegate) | Any model you run through the `opencode` CLI (GLM, Qwen, DeepSeek, ...) | Backend, scripts, refactors, tests, ports. Cheap and fast. |
+| [`codex-delegate`](skills/codex-delegate) | OpenAI Codex CLI (`codex exec`, default `gpt-5.6-luna` at `xhigh` effort) | Backend, scripts, refactors, tests. Explicit-invocation only (`/codex-delegate`); Claude reviews directly. Lean: no live view. |
 | [`antigravity-delegate`](skills/antigravity-delegate) | Gemini Flash through the Antigravity `agy` CLI (auto-detected, flash first) | Same, plus UI work: the worker can see images, and the skill ships a dead-button audit. |
 
-Both share the same workflow, flags, run-folder format and live view.
+`opencode-delegate` and `antigravity-delegate` share the same workflow, flags, run-folder format and live view. `codex-delegate` follows the same contract -> delegate -> review -> fix loop with a lighter script (snapshot diff, `report.md`, `changes.patch`, session resume) and no watch window.
 
 ## Features
 
