@@ -73,7 +73,7 @@ def main():
     if not root.is_dir():
         sys.exit(f"--cwd not a directory: {root}")
     sandbox = a.sandbox or ("read-only" if a.mode == "investigate" else "workspace-write")
-    spec = Path(a.spec).read_text()
+    spec = Path(a.spec).read_text(encoding="utf-8")
     prompt = PREAMBLE + (INVESTIGATE if a.mode == "investigate" else "") + "\n--- SPEC ---\n" + spec
 
     run = Path(tempfile.gettempdir()) / f"codex-delegate-{datetime.now():%Y%m%d-%H%M%S}"
@@ -95,11 +95,11 @@ def main():
     t0 = time.time()
     status, code = "OK", 0
     try:
-        with open(run / "events.jsonl", "w") as ev:
-            r = subprocess.run(cmd, input=prompt, text=True, stdout=ev, stderr=subprocess.PIPE,
+        with open(run / "events.jsonl", "w", encoding="utf-8") as ev:
+            r = subprocess.run(cmd, input=prompt, text=True, encoding="utf-8", errors="replace", stdout=ev, stderr=subprocess.PIPE,
                                cwd=root, timeout=a.timeout * 60)
         code = r.returncode
-        (run / "stderr.log").write_text(r.stderr or "")
+        (run / "stderr.log").write_text(r.stderr or "", encoding="utf-8")
         if code != 0:
             status = "ERROR"
     except subprocess.TimeoutExpired:
@@ -109,15 +109,15 @@ def main():
     after = snapshot(root)
 
     patch, touched = make_patch(before, after)
-    (run / "changes.patch").write_text(patch)
+    (run / "changes.patch").write_text(patch, encoding="utf-8")
 
     sid = a.session
-    for line in (run / "events.jsonl").read_text().splitlines():
+    for line in (run / "events.jsonl").read_text(encoding="utf-8", errors="replace").splitlines():
         m = re.search(r'"(?:thread_id|session_id|conversation_id)"\s*:\s*"([0-9a-f-]{16,})"', line)
         if m:
             sid = sid or m.group(1)
             break
-    last = final.read_text() if final.exists() else "(no final message: run was cut off)"
+    last = final.read_text(encoding="utf-8", errors="replace") if final.exists() else "(no final message: run was cut off)"
     if not final.exists() and status == "OK":
         status = "ERROR"
 
@@ -127,7 +127,7 @@ def main():
     if status != "OK":
         rep += ["", f"## CUT OFF - resume, don't take over:",
                 f'python3 {Path(__file__).resolve()} --session {sid} --spec <note.md> --cwd {root}']
-    (run / "report.md").write_text("\n".join(rep))
+    (run / "report.md").write_text("\n".join(rep), encoding="utf-8")
     print(f"status: {status}\nreport: {run/'report.md'}\npatch: {run/'changes.patch'}\nsession: {sid}")
     sys.exit(0 if status == "OK" else 1)
 
