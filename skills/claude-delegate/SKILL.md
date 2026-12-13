@@ -10,7 +10,7 @@ You (the host agent: Codex, Antigravity/Gemini or any other) define the contract
 
 Run only when the user invokes this skill. Never start a Claude run on your own initiative.
 
-`<skill-dir>` below is the folder that contains this SKILL.md (for example `~/.gemini/antigravity-cli/skills/claude-delegate` for Antigravity, `~/.agents/skills/claude-delegate` or `~/.codex/skills/claude-delegate` for Codex). Use its absolute path.
+`<skill-dir>` below is the folder that contains this SKILL.md (for example `~/.gemini/config/skills/claude-delegate` for Antigravity 2.0, `~/.agents/skills/claude-delegate` or `~/.codex/skills/claude-delegate` for Codex). Use its absolute path.
 
 ## Rules
 
