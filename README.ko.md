@@ -46,6 +46,7 @@ flowchart LR
 | [`opencode-delegate`](skills/opencode-delegate) | `opencode` CLI로 돌리는 아무 모델 (GLM, Qwen, DeepSeek 등) | 백엔드, 스크립트, 리팩터링, 테스트, 포팅. 싸고 빠릅니다. |
 | [`codex-delegate`](skills/codex-delegate) | OpenAI Codex CLI (`codex exec`, 기본 `gpt-5.6-luna`, `xhigh`) | 백엔드, 스크립트, 리팩터링, 테스트. `/codex-delegate`로 명시 호출할 때만 동작하고, 검수는 Claude가 직접 합니다. 가벼운 구성이라 실시간 보기는 없습니다. |
 | [`antigravity-delegate`](skills/antigravity-delegate) | Antigravity `agy` CLI의 Gemini Flash (자동 선택, flash 우선) | 위와 같고 UI 작업도 됩니다. 작업자가 이미지를 볼 수 있고, 가짜 버튼 검사 도구가 포함돼 있습니다. |
+| [`claude-delegate`](skills/claude-delegate) | **Claude Code** (`claude -p`), Codex나 Antigravity *에서* 호출 | 반대 방향입니다. Codex나 Gemini가 스펙을 쓰고 검수하며, 구현은 Claude가 합니다. `/claude-delegate`로 명시 호출할 때만 동작합니다. |
 
 `opencode-delegate`와 `antigravity-delegate`는 작업 흐름, 플래그, 실행 폴더 형식, 실시간 보기가 모두 같습니다. `codex-delegate`는 같은 계약 → 위임 → 검수 → 수정 흐름을 더 가벼운 스크립트(스냅샷 diff, `report.md`, `changes.patch`, 세션 재개)로 따르며 감시 창은 없습니다.
 
@@ -137,6 +138,15 @@ python delegate.py --session <리포트의-ID> --spec followup.md --prompt "<상
 자주 쓰는 조합: 중간 규모는 `high --review smoke`, 반복 작업은 `default --review smoke`, 완전히 맡길 땐
 `full --review none`.
 
+### 반대 방향: `claude-delegate`
+
+`claude-delegate`는 다른 에이전트용입니다. Codex나 Antigravity에 스킬로 설치하면 *그쪽* 에이전트가 계약
+스펙을 쓰고 diff를 검수하고, 구현은 Claude Code가 헤드리스 모드(`claude -p --output-format stream-json`)로
+합니다. 흐름도 실행 폴더(`report.md`, `changes.patch`, `live.log`, `status.json`)도 같고, 여기에 실행 비용,
+세션 이어가기(`--session`), `--mode investigate`(읽기 전용: 셸·편집 도구 없음), 아무 출력 없는 작업자를
+`STALLED`로 끊는 idle-timeout이 있습니다. 모델과 effort는 `--model` / `--effort`,
+`CLAUDE_DELEGATE_MODEL` / `CLAUDE_DELEGATE_EFFORT`, `config.json`, Claude Code 기본값 순으로 정합니다.
+
 ## 설치
 
 **필요한 것**
@@ -145,21 +155,34 @@ python delegate.py --session <리포트의-ID> --spec followup.md --prompt "<상
 - `PATH`에 작업자 CLI 하나 이상:
   - `opencode` (원하는 프로바이더와 모델 설정)
   - `agy` (Antigravity CLI, 로그인 필요)
+  - `codex` (Codex CLI, 로그인 필요)
+  - `claude` (Claude Code, 로그인 필요, `claude-delegate`용)
 - *(선택, UI 검사용)* `pip install playwright`. 설치된 Edge/Chrome을 쓰므로 브라우저를 따로 받지 않습니다.
 
-**스킬을 Claude Code에 복사:**
+**스킬을 Claude Code에 복사** (`claude-delegate`는 다른 에이전트용이라 빼고):
 
 ```bash
 git clone https://github.com/digital8150/claude-delegate-skills
-cp -r claude-delegate-skills/skills/* ~/.claude/skills/
+cd claude-delegate-skills/skills
+cp -r opencode-delegate codex-delegate antigravity-delegate ~/.claude/skills/
 ```
 
 Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/digital8150/claude-delegate-skills
-Copy-Item -Recurse claude-delegate-skills\skills\* $HOME\.claude\skills\
+cd claude-delegate-skills\skills
+Copy-Item -Recurse opencode-delegate, codex-delegate, antigravity-delegate $HOME\.claude\skills\
 ```
+
+**Antigravity나 Codex에서 쓰기.** 스킬은 설치 경로를 가정하지 않습니다. 스크립트는 자기 SKILL.md 옆에서 찾고,
+지시문의 "Claude"는 스킬을 실행하는 에이전트를 뜻합니다.
+
+- **Antigravity** (`agy`): `~/.gemini/antigravity-cli/skills/`(Antigravity 전용)에 복사합니다. 예:
+  `claude-delegate`, `codex-delegate`, `opencode-delegate`. `agy`에서 `/skills`로 확인합니다.
+- **Codex**: `claude-delegate`(원하면 `opencode-delegate`도)를 `~/.agents/skills/`나 `~/.codex/skills/`에
+  복사합니다. `~/.agents/skills`는 Antigravity도 읽습니다. Codex는 셸 명령을 샌드박스에서 돌리므로
+  `delegate.py` 명령은 샌드박스 밖 실행을 승인해야 합니다. 작업자 CLI에 네트워크와 로그인이 필요합니다.
 
 ### 작업자 모델 고르기
 

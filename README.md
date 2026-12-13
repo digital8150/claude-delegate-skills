@@ -4,7 +4,7 @@
 
 **Claude designs and reviews. A cheaper model writes the code.**
 
-Three [Claude Code](https://claude.com/claude-code) skills that hand the bulk of implementation work to a cheaper
+[Claude Code](https://claude.com/claude-code) skills that hand the bulk of implementation work to a cheaper
 coding agent (any model you run through [opencode](https://opencode.ai), such as GLM, or Gemini via the Antigravity CLI) and keep Claude in the
 seat that matters: architect before the work, adversarial reviewer after it.
 
@@ -46,6 +46,7 @@ flowchart LR
 | [`opencode-delegate`](skills/opencode-delegate) | Any model you run through the `opencode` CLI (GLM, Qwen, DeepSeek, ...) | Backend, scripts, refactors, tests, ports. Cheap and fast. |
 | [`codex-delegate`](skills/codex-delegate) | OpenAI Codex CLI (`codex exec`, default `gpt-5.6-luna` at `xhigh` effort) | Backend, scripts, refactors, tests. Explicit-invocation only (`/codex-delegate`); Claude reviews directly. Lean: no live view. |
 | [`antigravity-delegate`](skills/antigravity-delegate) | Gemini Flash through the Antigravity `agy` CLI (auto-detected, flash first) | Same, plus UI work: the worker can see images, and the skill ships a dead-button audit. |
+| [`claude-delegate`](skills/claude-delegate) | **Claude Code** (`claude -p`), driven *from* Codex or Antigravity | The reverse direction: Codex or Gemini writes the spec and reviews, Claude builds. Explicit-invocation only (`/claude-delegate`). |
 
 `opencode-delegate` and `antigravity-delegate` share the same workflow, flags, run-folder format and live view. `codex-delegate` follows the same contract -> delegate -> review -> fix loop with a lighter script (snapshot diff, `report.md`, `changes.patch`, session resume) and no watch window.
 
@@ -140,6 +141,15 @@ every interactive element in a fresh page, and flags the ones where **nothing ha
 Typical combos: `high --review smoke` for medium work, `default --review smoke` for routine repetitive edits,
 `full --review none` for a complete hand-off.
 
+### Reverse direction: `claude-delegate`
+
+`claude-delegate` is for the other agents. Installed as a skill in Codex or Antigravity, it lets *that* agent
+write the contract and review the diff while Claude Code does the implementation in headless print mode
+(`claude -p --output-format stream-json`). Same loop, same run folder (`report.md`, `changes.patch`, `live.log`,
+`status.json`), plus the run's cost, session resume (`--session`), `--mode investigate` (read-only: no shell, no
+edit tools) and an idle-timeout that kills a silent worker as `STALLED`. Model and effort come from `--model` /
+`--effort`, `CLAUDE_DELEGATE_MODEL` / `CLAUDE_DELEGATE_EFFORT`, `config.json`, then Claude Code's own default.
+
 ## Install
 
 **Requirements**
@@ -148,21 +158,34 @@ Typical combos: `high --review smoke` for medium work, `default --review smoke` 
 - At least one worker CLI on your `PATH`:
   - `opencode`, with whichever provider and model you like configured
   - `agy` (Antigravity CLI), logged in
+  - `codex` (Codex CLI), logged in
+  - `claude` (Claude Code), logged in, for `claude-delegate`
 - *(optional, UI audits)* `pip install playwright`. It drives your installed Edge/Chrome, so there is no browser download.
 
-**Copy the skills into Claude Code:**
+**Copy the skills into Claude Code** (everything except `claude-delegate`, which is for the other agents):
 
 ```bash
 git clone https://github.com/digital8150/claude-delegate-skills
-cp -r claude-delegate-skills/skills/* ~/.claude/skills/
+cd claude-delegate-skills/skills
+cp -r opencode-delegate codex-delegate antigravity-delegate ~/.claude/skills/
 ```
 
 On Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/digital8150/claude-delegate-skills
-Copy-Item -Recurse claude-delegate-skills\skills\* $HOME\.claude\skills\
+cd claude-delegate-skills\skills
+Copy-Item -Recurse opencode-delegate, codex-delegate, antigravity-delegate $HOME\.claude\skills\
 ```
+
+**Use them from Antigravity or Codex.** The skills don't assume a fixed install path: they find their scripts
+next to their own SKILL.md, and "Claude" in their instructions means whichever agent runs them.
+
+- **Antigravity** (`agy`): copy into `~/.gemini/antigravity-cli/skills/` (Antigravity only), for example
+  `claude-delegate`, `codex-delegate` and `opencode-delegate`. Check with `/skills` in `agy`.
+- **Codex**: copy `claude-delegate` (and `opencode-delegate` if you like) into `~/.agents/skills/` or
+  `~/.codex/skills/`. Note that Antigravity also reads `~/.agents/skills`. Codex sandboxes shell commands, so
+  approve the `delegate.py` command to run outside the sandbox: the worker CLI needs network and its login.
 
 ### Pick your worker model
 

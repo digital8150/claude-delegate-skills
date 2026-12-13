@@ -10,6 +10,8 @@ Claude defines the contract, Codex builds, **Claude (this session) reviews and f
 
 Run only when the user invokes this skill. Never start a Codex run on your own initiative.
 
+**Host-agnostic.** This skill also runs from other agents' skill folders (Antigravity, Codex). There, "Claude" in this file means you, the agent running the skill, and `<skill-dir>` is the folder containing this SKILL.md.
+
 ## Rules
 
 - **Spec = contract, not implementation.** Interfaces, behaviors, edge cases, constraints, real file paths. Never paste the code you want. If specifying a part means writing it, write that part yourself.
@@ -26,9 +28,9 @@ Run only when the user invokes this skill. Never start a Codex run on your own i
 3. **Write the spec** to a file in the scratchpad (not the project), using `references/spec-template.md`. It must end with: **Start here** (3-6 files), **Decided** (third-party API choices), **Off limits** (vendored dirs), and the **verification command(s)**.
 4. **Run:**
    ```bash
-   python3 ~/.claude/skills/codex-delegate/scripts/delegate.py --spec <spec.md> --cwd <project-dir>
+   python "<skill-dir>/scripts/delegate.py" --spec <spec.md> --cwd <project-dir>
    ```
-   Defaults: model `gpt-5.6-luna`, `--effort xhigh`, sandbox `workspace-write`. Override with `--model`, `--effort`, `--sandbox` only if the user says so. Use `run_in_background: true` (runs often exceed 2 minutes). `--cwd` must be exactly the project the spec is about. The spec and files Codex reads go to OpenAI: no secrets in the spec.
+   Defaults: model `gpt-5.6-luna`, `--effort xhigh`, sandbox `workspace-write`. `<skill-dir>` is the folder containing this SKILL.md (`~/.claude/skills/codex-delegate` in Claude Code); use `python3` where that is the interpreter name. Override with `--model`, `--effort`, `--sandbox` only if the user says so. Use `run_in_background: true` (runs often exceed 2 minutes). `--cwd` must be exactly the project the spec is about. The spec and files Codex reads go to OpenAI: no secrets in the spec.
    The script snapshots the project, runs `codex exec`, then writes a run folder (path printed) with `report.md` (touched files, exit status, Codex's final message, session id), `changes.patch`, `final.md`, `events.jsonl`.
    `--mode investigate` runs read-only (`--sandbox read-only`): Codex reports root cause with evidence, modifies nothing; spot-check 2-3 cited files yourself, then deliver the judgment as yours.
 5. **Interrupted run?** Cut off = non-zero exit, timeout, error, or the final message stopped mid-task. Write a short follow-up note (what interrupted, your decisions, what not to redo), then: `delegate.py --session <ID> --spec <note.md> --cwd <same dir>`. Review both runs' patches afterwards. Resume at most twice, then tell the user.
