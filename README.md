@@ -181,8 +181,11 @@ Copy-Item -Recurse opencode-delegate, codex-delegate, antigravity-delegate $HOME
 **Use them from Antigravity or Codex.** The skills don't assume a fixed install path: they find their scripts
 next to their own SKILL.md, and "Claude" in their instructions means whichever agent runs them.
 
-- **Antigravity** (`agy`): copy into `~/.gemini/antigravity-cli/skills/` (Antigravity only), for example
-  `claude-delegate`, `codex-delegate` and `opencode-delegate`. Check with `/skills` in `agy`.
+- **Antigravity 2.0** (desktop app and `agy` CLI): copy into the global customization folder
+  `~/.gemini/config/skills/`, for example `claude-delegate`, `codex-delegate` and `opencode-delegate`. If that
+  folder is a link to `~/.agents/skills` (as on many setups), Codex sees the skills too. A legacy folder such as
+  `~/.gemini/antigravity-cli/skills/` is read only by the `agy` CLI, not by the desktop app. Check by typing
+  `/claude-de` in a new desktop conversation, or with `/skills` in `agy`.
 - **Codex**: copy `claude-delegate` (and `opencode-delegate` if you like) into `~/.agents/skills/` or
   `~/.codex/skills/`. Note that Antigravity also reads `~/.agents/skills`. Codex sandboxes shell commands, so
   approve the `delegate.py` command to run outside the sandbox: the worker CLI needs network and its login.

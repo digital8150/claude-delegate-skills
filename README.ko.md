@@ -178,8 +178,10 @@ Copy-Item -Recurse opencode-delegate, codex-delegate, antigravity-delegate $HOME
 **Antigravity나 Codex에서 쓰기.** 스킬은 설치 경로를 가정하지 않습니다. 스크립트는 자기 SKILL.md 옆에서 찾고,
 지시문의 "Claude"는 스킬을 실행하는 에이전트를 뜻합니다.
 
-- **Antigravity** (`agy`): `~/.gemini/antigravity-cli/skills/`(Antigravity 전용)에 복사합니다. 예:
-  `claude-delegate`, `codex-delegate`, `opencode-delegate`. `agy`에서 `/skills`로 확인합니다.
+- **Antigravity 2.0** (데스크톱 앱과 `agy` CLI): 전역 커스터마이징 폴더 `~/.gemini/config/skills/`에
+  복사합니다. 예: `claude-delegate`, `codex-delegate`, `opencode-delegate`. 이 폴더가 `~/.agents/skills`로 연결돼
+  있으면(흔한 구성) Codex도 같은 스킬을 봅니다. `~/.gemini/antigravity-cli/skills/` 같은 예전 폴더는 `agy` CLI만
+  읽고 데스크톱 앱은 읽지 않습니다. 데스크톱 새 대화에서 `/claude-de`를 쳐 보거나 `agy`에서 `/skills`로 확인합니다.
 - **Codex**: `claude-delegate`(원하면 `opencode-delegate`도)를 `~/.agents/skills/`나 `~/.codex/skills/`에
   복사합니다. `~/.agents/skills`는 Antigravity도 읽습니다. Codex는 셸 명령을 샌드박스에서 돌리므로
   `delegate.py` 명령은 샌드박스 밖 실행을 승인해야 합니다. 작업자 CLI에 네트워크와 로그인이 필요합니다.
